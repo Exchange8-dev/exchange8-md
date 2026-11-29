@@ -38,7 +38,7 @@ pub mod w {}
     security(),
     tags(
         (name = "md", description = "Exchange8:Md"),
-        (name = "exchange8-admin", description = "Exchange8 admin surface (RFW)"),
+        (name = "exchange8-admin", description = "Exchange8 admin surface (SDUI)"),
         (name = "policy", description = "Shield policy administration (shared surface)"),
     ),
 )]

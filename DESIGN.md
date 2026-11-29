@@ -278,12 +278,12 @@ sequenceDiagram
     SV->>SV: emit band/state surface on MemBus (newest-wins)
 ```
 
-### Request lifecycle: admin RFW (policy-admin surface)
+### Request lifecycle: admin SDUI (policy-admin surface)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant ADM as Env admin (RFW)
+    participant ADM as Env admin (SDUI)
     participant BFF as Sentin8:BFF
     participant SV as exchange8-md (admin routes)
     participant ENG as Shield engine (core.admin.policy)
@@ -298,8 +298,8 @@ sequenceDiagram
     ENG-->>SV: sets (cached engine view)
     SV-->>ADM: policy set list
     Note over ADM,DB: PUT /test/enforce/shadow/disable mutate tenant-authored sets,<br>forbid beats permit, shadow never blocks (would-deny logged + emitted)
-    ADM->>SV: GET /v1/admin/{sessions,bands} (RFW data endpoints)
-    SV-->>ADM: feed sessions / LULD bands (admin RFW page data)
+    ADM->>SV: GET /v1/admin/{sessions,bands} (SDUI data endpoints)
+    SV-->>ADM: feed sessions / LULD bands (admin SDUI page data)
 ```
 
 ## 3. Data Model
@@ -478,7 +478,7 @@ execute → audit.
 | Health / ops | `GET /v1/health` | none (liveness; in-flight gauge for drain) | captain-polled |
 | Data subscribers | snapshot / SSE delta surface via Sentin8:BFF subscription (pure `SnapshotBuilder` shapes) | `exchange8:md:stream` (user or M2M; scope-mirror set) | `id: seq`, `event: delta`, Last-Event-ID resumption |
 | Feed consumers | MoldUDP64 A/B + SoupBinTCP sessions carrying ITCH VER2 | data-feed credentials (Sentin8-issued, per-consumer, revocable) - multicast is network-scoped by deployment | replay-from-seq via `md_message` store |
-| Admin (RFW) | `GET /v1/admin/ui/sessions`, `GET /v1/admin/ui/bands`; data endpoints `GET /v1/admin/sessions`, `GET /v1/admin/bands` | `exchange8:marketdata:read` (role `exchange8:admin`) | feed sessions + LULD bands page data |
+| Admin (SDUI) | `GET /v1/admin/ui/sessions`, `GET /v1/admin/ui/bands`; data endpoints `GET /v1/admin/sessions`, `GET /v1/admin/bands` | `exchange8:marketdata:read` (role `exchange8:admin`) | feed sessions + LULD bands page data |
 | Tenant policy admin | `/v1/admin/policy-sets` (`GET`/`PUT`/`DELETE` `{name}`, `POST /test`, `POST /enforce`, `POST /shadow`, `POST /disable`), `/v1/admin/relations` (+ `/check`), `/v1/admin/attributes` | `exchange8:md:policy:read` / `exchange8:md:policy:write` (role `exchange8:md:admin`) | shared Shield mount; handler actions mirrored by the registered scope-mirror set |
 | Registration | `--print-registration` | host (no network) | service_type `exchange8:md`; subdomain `exchange8-md` |
 
@@ -586,7 +586,7 @@ flowchart LR
 | ME event gap | gap detection via the per-instrument monotonic event sequence embedded by ME → alert + resync request (loss is surfaced, never silent) |
 | Replay-store backpressure | retention purge (Cron) trims `md_message` oldest-first; the replay ring window in memory is bounded and trimmed oldest-first |
 | Pool saturation | `sentin8_config::pg_pool::connect` caps `max_connections` (default 3, `SENTIN8_PG_POOL_MAX` override); publish-path bookkeeping stays in memory, DB round-trips are write-side only |
-| LULD band misconfiguration | an unconfigured instrument is unrestricted (`band() → None`) - configuration errors are caught by the admin RFW bands page and the 409 band-breach error surface, never by silent halts |
+| LULD band misconfiguration | an unconfigured instrument is unrestricted (`band() → None`) - configuration errors are caught by the admin SDUI bands page and the 409 band-breach error surface, never by silent halts |
 | Process crash mid-tx | domain write + outbox/journal insert are one transaction - an unrelayed row simply retries; no half-published state |
 
 ### Relay retry after Bus outage (outbox → Bus → DLQ path)
@@ -767,7 +767,7 @@ graph TD
         S1["every init.sql table: FORCE RLS + select policy\nno context → 0 rows; insert rejected; own-env visible once; cross-env invisible\none rolled-back tx (zero residue); skip offline"]
     end
     subgraph L4["Layer 4 - platform + E2E (owned elsewhere)"]
-        P4["shell boot (refuse-to-start on unparsable policy)\nrelay/pusher behavior under outage\nBFF subscription + RFW admin UI (platform E2E suites)"]
+        P4["shell boot (refuse-to-start on unparsable policy)\nrelay/pusher behavior under outage\nBFF subscription + SDUI admin UI (platform E2E suites)"]
     end
     G1 --> P4["cargo test -p exchange8-md (no DB needed)"]
     G2 --> P4
@@ -788,7 +788,7 @@ What each layer owns:
 - **Layer 3 (SQL matrix)** - RLS truth against the live cluster as a
   `NOBYPASSRLS` probe role; self-maintaining from the DDL the binary ships.
 - **Layer 4 (platform/E2E)** - boot failure modes, relay/audit retries, BFF
-  subscription UX, and admin RFW rendering are cross-service suites owned by
+  subscription UX, and admin SDUI rendering are cross-service suites owned by
   the platform/testing strategy docs.
 
 Deliberately not tested here: Valkey/MemBus wire behavior, Bus DLQ semantics,

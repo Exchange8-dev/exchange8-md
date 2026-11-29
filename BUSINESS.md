@@ -45,7 +45,7 @@
 | Index publication gate | Value-continuous divisor rebalancing and change-gated index publications | Margin, funding, data vendors |
 | Conformance & reconstruction | Certification check runs over captured sessions; order/trade state rebuild from journals | Ops, onboarding clients, audit |
 | Crypto market data shapes | SSE/WebSocket publication shapes for 24×7 crypto markets | Crypto app users, takers |
-| Admin surfaces (RFW) | Feed-session health page and LULD bands page for operators | Env/org admins |
+| Admin surfaces (SDUI) | Feed-session health page and LULD bands page for operators | Env/org admins |
 
 **What the service does NOT own (business boundary):**
 

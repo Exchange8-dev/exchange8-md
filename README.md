@@ -116,7 +116,7 @@ graph TD
 
     PUB -->|"ITCH VER2 in MoldUDP64 / SoupBinTCP (data-feed credentials)"| SUBS["Feed consumers (gateways, viewers)"]
     MEMBUS -->|"in-process pub/sub (no wire auth; host-scoped)"| LOCAL["Co-hosted consumers (OMS, ME price protection)"]
-    ADMIN -->|"bearer + Shield gate (exchange8:md:policy:*)"| OPS["Env / org admins (RFW)"]
+    ADMIN -->|"bearer + Shield gate (exchange8:md:policy:*)"| OPS["Env / org admins (SDUI)"]
 
     DBX -->|"local outbox rows → M2M sentin8:bus:produce (POST /v1/produce)"| BUS
     DBX -->|"journal rows → M2M sentin8:sys:audit:write (POST /v1/audit)"| SYS
