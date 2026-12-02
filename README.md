@@ -1,6 +1,5 @@
 # Exchange8:MD
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](../../LICENSE)
-[![Built with Rust](https://img.shields.io/badge/Built%20with-Rust-orange.svg)](https://www.rust-lang.org/)
 [![Docs](https://img.shields.io/badge/docs/read-3aa757.svg)](https://exchange8.dev/docs/services/md)
 [![Website](https://img.shields.io/badge/website-exchange8.dev-1a73e8.svg)](https://exchange8.dev)
 ## 1. Summary
@@ -15,7 +14,7 @@ application feed through the BFF subscription path, bust/amend fan-out from
 Clearing, the `S` System Event stream driven by the trading calendar, and the
 LULD limit-up/limit-down band engine with volatility-intervention decisions.
 
-The event pipeline is a set of pure Rust modules (`services/md/src/book.rs`,
+The event pipeline is a set of in-process modules (`services/md/src/book.rs`,
 `calendar.rs`, `luld.rs`, `snapshot.rs`, `protection.rs`): pure transformers
 with no clock, no tokio, and no database dependency. The service binary wraps
 them in the Sentin8 platform shell (`sentin8::shell`): axum HTTP/TLS surface,
